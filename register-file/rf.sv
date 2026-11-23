@@ -1,19 +1,23 @@
 module regFile #(ADDWIDTH=5)(
     input logic clk, wena,
     input logic [ADDWIDTH-1:0] ad1,ad2,ad3,
-    input logic [7:0] w,
-    output logic [7:0] r1,r2
+    input logic [31:0] w,
+    output logic [31:0] r1,r2
 
 );
 
 
     reg [7:0] mem[0:31];
 
+    //lock x0
+    //assign mem[0] = 32'b0;
+
+
     //TEMPORARY
     integer i;
     initial begin
         for(i=0; i<20; i++)begin
-            mem[i] = 8'b1;
+            mem[i] = 8'b0;
         end
 
     end

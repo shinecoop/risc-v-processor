@@ -1,15 +1,16 @@
-module dataMemory(
+module dataMemory #(WIDTH=8) (
 
     input logic clk, ena, //clk and write enable
-    input logic [7:0] address, write_value,
-    output logic [7:0] read_value
+    input logic [31:0] address,
+    input logic [WIDTH-1:0] write_value,
+    output logic [WIDTH-1:0] read_value
 
     //sync writes, sync reads
 );
 
     //create memory array (256x8)
 
-    reg [7:0] mem [0:255];
+    reg [WIDTH-1:0] mem [0:255];
 
     assign read_value = mem[address];
 

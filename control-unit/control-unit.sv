@@ -1,8 +1,10 @@
 module controlUnit #(ADDWIDTH=5)(
 
     input logic [31:0] instruction,
+    input logic zero, //for equality from ALU
     //output logic PCSrc, ResultSrc, ALUSrc, RegWrite, MemWrite,
-    output logic RegWrite, ResultSrc,
+    output logic RegWrite, MemWrite, ALUSrc, PCSrc,
+    output logic[1:0] Immsrc, ResultSrc,
     output logic [2:0] ALUControl//, ImmSrc
 
 );
@@ -28,11 +30,18 @@ module controlUnit #(ADDWIDTH=5)(
 
 
     //ALUControl logic for add, sub, and, or functionality (R type)
+    // addi (I type)
+    // jal (J type)
+    // beq , bne (B type)
 
     always @(*) begin
 
-        RegWrite=1'b0;
-        ResultSrc=1'b0;
+        RegWrite=1'b1;
+        MemWrite=1'b0;
+        ResultSrc=2'b00;
+        PCSrc=1'b0;
+        Immsrc=2'b00;
+        ALUSrc=1'b0;
 
         case(opcode)
             7'b0110011: begin //
@@ -44,7 +53,6 @@ module controlUnit #(ADDWIDTH=5)(
 
                             3'b000: begin //ADD
                                 ALUControl=3'b000;
-                                RegWrite=1'b1;
                             end
 
                             3'b110: begin //OR
@@ -56,7 +64,7 @@ module controlUnit #(ADDWIDTH=5)(
                             end
 
 
-                        default: ALUControl=3'bxx;
+                        default: ALUControl=3'bxxx;
 
                         endcase
 
@@ -66,14 +74,93 @@ module controlUnit #(ADDWIDTH=5)(
                         ALUControl=3'b001;
                     end
 
-                    default: ALUControl=3'bxx;
+                    default: ALUControl=3'bxxx;
 
                 endcase
 
             end
 
+            7'b0010011:begin //immediate operations
+
+                ALUSrc = 1'b1;
+                case(func3)
+                    3'b000: begin //ADDI
+                        ALUControl=3'b000;
+
+                    end
+
+                    default:ALUControl=3'bxxx;
+
+                endcase
+
+
+            end
+
+            7'b1100011: begin  //branching operations
+                ALUControl=3'b001; //subtraction for equality comparison
+                RegWrite=3'b000;
+                case(func3)
+                    3'b000: begin //beq
+                        PCSrc=zero;
+                        Immsrc=2'b11;
+
+                    end
+
+                    3'b001: begin //bne
+                        PCSrc=!zero;
+                        Immsrc=2'b11;
+                    end
+
+                    default:begin
+                        PCSrc=1'bx;
+                        Immsrc=2'bxx;
+                        ALUControl=3'bxxx;
+                    end
+                endcase
+
+            end
+
+            7'b0100011: begin //storing operations
+
+                ALUControl=2'b00;
+                ALUSrc=1'b1;
+                MemWrite=1'b1;
+                RegWrite=1'b0;
+                Immsrc=2'b10; // for storage immediate
+
+            end
+
+            7'b0000011: begin //loading operations
+
+                RegWrite=1'b1;
+                MemWrite=1'b0;
+                ALUControl=2'b00;
+                ResultSrc=1'b1; // data is read from data memory
+                ALUSrc=1'b1;
+
+            end
+
+            7'b1100111: begin //jalr
+
+                PCSrc=1'b1;
+                Immsrc=2'b00;
+                ResultSrc=2'b10;
+
+            end
+
+
+            7'b1101111: begin //jal
+
+                PCSrc=1'b1;
+                Immsrc=2'b01; //use j imm
+                ResultSrc=2'b10; //write pc+4 to addy
+
+
+
+            end
+
             default begin
-                ALUControl=3'bxx;
+                ALUControl=3'bxxx;
                 RegWrite=1'b0;
                 ResultSrc=1'b0; //default write alu result value
 

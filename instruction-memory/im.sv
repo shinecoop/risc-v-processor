@@ -38,7 +38,7 @@ module testbench();
         #1 pc++;
         #1 pc++;
         #1 pc++;
-        #1 $finish;
+        #15 $finish;
     end
 
     initial begin

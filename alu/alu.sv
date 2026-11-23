@@ -1,10 +1,10 @@
-module alu #(parameter int WIDTH=8) (
+module alu #(parameter int WIDTH=32) (
 
     input [2:0] control,
-    input [7:0] a,
-    input [7:0] b,
+    input [WIDTH-1:0] a,
+    input [WIDTH-1:0] b,
 
-    output logic [7:0] result,
+    output logic [WIDTH-1:0] result,
     output logic cout,
     output logic [3:0] flags //VCNZ
 
@@ -16,8 +16,8 @@ module alu #(parameter int WIDTH=8) (
 //
 logic carry;
 logic [WIDTH:0] add, sub; //potential results of addition & subtraction
-rcadder adder(.a(a), .b(b), .cin(0), .sum(add[WIDTH-1:0]), .cout(add[WIDTH]));
-rcadder subber(.a(a), .b(~b+1), .cin(0), .sum(sub[WIDTH-1:0]), .cout(sub[WIDTH]));
+rcadder #(32) adder(.a(a), .b(b), .cin(1'b0), .sum(add[WIDTH-1:0]), .cout(add[WIDTH]));
+rcadder #(32) subber(.a(a), .b(~b+1), .cin(1'b0), .sum(sub[WIDTH-1:0]), .cout(sub[WIDTH]));
 
 
 always @(*) begin

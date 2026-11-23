@@ -1,6 +1,6 @@
 module cputb();
 
-    logic clk=0;
+    logic clk=1;
     always #1 clk=~clk;
 
     logic[4:0] address, pc;//TEMP;
@@ -14,7 +14,7 @@ module cputb();
 
     initial begin
 
-        #20
+        #50
 
         $finish;
 
