@@ -9,14 +9,16 @@ module regFile #(ADDWIDTH=5)(
 
     reg [7:0] mem[0:31];
 
-    //lock x0
-    //assign mem[0] = 32'b0;
 
 
     //TEMPORARY
     integer i;
     initial begin
-        for(i=0; i<20; i++)begin
+
+        //lock x0
+        mem[0] = 8'b0;
+
+        for(i=1; i<20; i++)begin
             mem[i] = 8'b0;
         end
 
@@ -30,7 +32,8 @@ module regFile #(ADDWIDTH=5)(
 
     always @(posedge clk )begin
 
-        mem[ad3] <= (wena)?w:mem[ad3];
+        if(ad3!==0)
+            mem[ad3] <= (wena)?w:mem[ad3];
     end
 
 
