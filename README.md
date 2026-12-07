@@ -24,3 +24,7 @@ Component directories contain
 - **GTKWave (optional)** — a waveform viewer that can open `.vcd` files to inspect signal values over time. Used mostly for debugging. 
 
 Assembly sources and hexadecimal machine-code files are stored in `./cpu/instructions`. The assembler used before the `objcopy` conversion step is not documented here yet.
+
+## Using CPU 
+- update the assembly instructions in `./cpu/instructions/1.s`
+- view the resulting waveforms by running `./cpu/run.sh`

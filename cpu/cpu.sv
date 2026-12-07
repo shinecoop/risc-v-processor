@@ -1,8 +1,6 @@
-module riscvsingle #(ADDWIDTH=5) (
+module riscvsingle #(REGADDWIDTH=5) (
 
-    input logic clk,
-    output logic [ADDWIDTH:0] address,
-    output logic [7:0] data
+    input logic clk
 
 );
 
@@ -60,9 +58,9 @@ module riscvsingle #(ADDWIDTH=5) (
     regFile #(5) regfile (
 	.clk(clk),
 	.wena(regWrite),
-	.ad3(instruction[7+ADDWIDTH-1:7]),
-	.ad1(instruction[7+ADDWIDTH+3+5-1:7+ADDWIDTH+3]),
-	.ad2(instruction[7+ADDWIDTH+3+5+5-1:7+ADDWIDTH+3+5]),
+	.ad3(instruction[7+REGADDWIDTH-1:7]),
+	.ad1(instruction[7+REGADDWIDTH+3+5-1:7+REGADDWIDTH+3]),
+	.ad2(instruction[7+REGADDWIDTH+3+5+5-1:7+REGADDWIDTH+3+5]),
 	.w  (resultSrc[1] ? (pc+4) :
 	    (resultSrc[0] ? (dataRead) : aluResult)),
 	.r1 (r1),
@@ -85,11 +83,11 @@ module riscvsingle #(ADDWIDTH=5) (
     // data memory
     // alu computes read address, if enabled, writes value in register address 2
 
-    dataMemory #(8) dataMemory (
+    dataMemory #(32) dataMemory (
 	.clk        (clk),
 	.ena        (memWrite),
 	.address    (aluResult),
-	.write_value(r2[7:0]),
+	.write_value(r2),
 	.read_value (dataRead)
     );
 
