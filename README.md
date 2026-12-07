@@ -1,5 +1,5 @@
 # RISC-V Microprocessor
-CPU modules and testbenches written in SystemVerilog.
+CPU modules and testbenches written in SystemVerilog on a subset of the RV32I instruction set.
 
 ## File Structure 
 Component directories contain 
